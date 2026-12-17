@@ -10,6 +10,7 @@ function Dashboard({ onLogout }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState("dashboard");
+  const [selectedLearningSkill, setSelectedLearningSkill] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -43,6 +44,21 @@ function Dashboard({ onLogout }) {
       isMounted = false;
     };
   }, []);
+
+  const refreshDashboard = async () => {
+  try {
+    const response = await getDashboard();
+    setDashboard(response.data);
+    setError("");
+  } catch (err) {
+    console.error("Dashboard refresh error:", err);
+    setError("Unable to refresh dashboard data. Please try again.");
+  }
+};
+const openLearningForSkill = (skill) => {
+  setSelectedLearningSkill(skill);
+  setCurrentPage("learning");
+};
 
   if (loading) {
     return (
@@ -159,7 +175,10 @@ const learningProgress = Math.min(
               className={`nav-link ${
                 currentPage === "learning" ? "active" : ""
               }`}
-              onClick={() => setCurrentPage("learning")}
+             onClick={() => {
+                setSelectedLearningSkill("");
+                setCurrentPage("learning");
+              }}
             >
               <span className="nav-icon">▤</span>
               Learning Hub
@@ -499,12 +518,20 @@ const learningProgress = Math.min(
         </footer>
           </>
           ) : currentPage === "readiness" ? (
-            <CareerReadiness dashboard={dashboard} />
+            <CareerReadiness
+              dashboard={dashboard}
+              onGoToLearning={openLearningForSkill}
+            />
           ) : currentPage === "learning" ? (
-            <LearningHub />
+            <LearningHub
+              onProgressChanged={refreshDashboard}
+              selectedSkill={selectedLearningSkill}
+              onClearSelectedSkill={() => setSelectedLearningSkill("")}
+            />
           ) : (
-            <Skills />
+       <Skills onSkillsChanged={refreshDashboard} />
           )}
+         
       </main>
     </div>
   );

@@ -16,7 +16,7 @@ const emptyForm = {
   years_experience: "0",
 };
 
-function Skills() {
+function Skills({ onSkillsChanged }) {
   const [availableSkills, setAvailableSkills] = useState([]);
   const [mySkills, setMySkills] = useState([]);
   const [form, setForm] = useState(emptyForm);
@@ -25,6 +25,8 @@ function Skills() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [levelFilter, setLevelFilter] = useState("All");
 
   const loadSkills = async () => {
     setLoading(true);
@@ -53,13 +55,41 @@ function Skills() {
     loadSkills();
   }, []);
 
+  const beginnerCount = mySkills.filter(
+  (item) => item.skill_level === "Beginner"
+).length;
+
+const intermediateCount = mySkills.filter(
+  (item) => item.skill_level === "Intermediate"
+).length;
+
+const advancedCount = mySkills.filter(
+  (item) => item.skill_level === "Advanced"
+).length;
+
+const filteredSkills = mySkills.filter((item) => {
+  const matchesSearch = item.skill_name
+    ?.toLowerCase()
+    .includes(searchTerm.toLowerCase());
+
+  const matchesLevel =
+    levelFilter === "All" ||
+    item.skill_level === levelFilter;
+
+  return matchesSearch && matchesLevel;
+});
+
   const handleChange = (event) => {
     setForm({
       ...form,
       [event.target.name]: event.target.value,
     });
   };
-
+  const handleRefresh = async () => {
+  setSearchTerm("");
+  setLevelFilter("All");
+  await loadSkills();
+};
   const resetForm = () => {
     setForm(emptyForm);
     setEditingId(null);
@@ -91,6 +121,7 @@ function Skills() {
 
       resetForm();
       await loadSkills();
+      await onSkillsChanged?.();
     } catch (err) {
       const data = err.response?.data;
       setError(
@@ -136,6 +167,7 @@ function Skills() {
         )
       );
       setMessage(`${item.skill_name} deleted successfully.`);
+      await onSkillsChanged?.();
 
       if (editingId === item.user_skill_id) {
         resetForm();
@@ -162,10 +194,31 @@ function Skills() {
           <p>Manage your skills and track your experience.</p>
         </div>
 
-        <button className="skills-refresh" onClick={loadSkills}>
+        <button className="skills-refresh" onClick={handleRefresh}>
           Refresh
         </button>
       </header>
+      <div className="skills-stats">
+        <div className="skills-stat-card">
+          <span>Total Skills</span>
+          <h2>{mySkills.length}</h2>
+        </div>
+
+        <div className="skills-stat-card">
+          <span>Beginner</span>
+          <h2>{beginnerCount}</h2>
+        </div>
+
+        <div className="skills-stat-card">
+          <span>Intermediate</span>
+          <h2>{intermediateCount}</h2>
+      </div>
+
+  <div className="skills-stat-card">
+    <span>Advanced</span>
+    <h2>{advancedCount}</h2>
+  </div>
+</div>
 
       {error && <div className="skills-alert error">{error}</div>}
       {message && <div className="skills-alert success">{message}</div>}
@@ -256,11 +309,34 @@ function Skills() {
           </div>
         </div>
 
+        <div className="skills-toolbar">
+          <input
+            type="search"
+            placeholder="Search your skills..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            value={levelFilter}
+            onChange={(e) => setLevelFilter(e.target.value)}
+          >
+            <option value="All">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+
         {mySkills.length === 0 ? (
-          <p className="skills-empty">
-            No skills added yet. Use the form above to add your first skill.
-          </p>
-        ) : (
+              <p className="skills-empty">
+                No skills added yet. Use the form above to add your first skill.
+              </p>
+            ) : filteredSkills.length === 0 ? (
+              <p className="skills-empty">
+                No matching skills found. Try another search or filter.
+              </p>
+            ) : (
           <div className="skills-table-wrapper">
             <table className="skills-table">
               <thead>
@@ -274,8 +350,7 @@ function Skills() {
               </thead>
 
               <tbody>
-                {mySkills.map((item) => (
-                  <tr key={item.user_skill_id}>
+                    {filteredSkills.map((item) => (                  <tr key={item.user_skill_id}>
                     <td>{item.skill_name}</td>
                     <td>{item.category || "—"}</td>
                     <td>

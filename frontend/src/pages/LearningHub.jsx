@@ -7,7 +7,11 @@ import {
 } from "../api/learningApi";
 import "./LearningHub.css";
 
-function LearningHub() {
+function LearningHub({
+  onProgressChanged,
+  selectedSkill,
+  onClearSelectedSkill,
+}) {
   const [roadmap, setRoadmap] = useState([]);
   const [progress, setProgress] = useState({});
   const [loading, setLoading] = useState(true);
@@ -60,25 +64,38 @@ function LearningHub() {
   }, []);
 
   async function saveProgress(resourceId, percentage) {
-    setSavingId(resourceId);
-    setError("");
+  setSavingId(resourceId);
+  setError("");
 
-    try {
-      await updateLearningProgress(resourceId, percentage);
+  try {
+    await updateLearningProgress(resourceId, percentage);
 
-      setProgress((previous) => ({
-        ...previous,
-        [resourceId]: percentage,
-      }));
-    } catch (err) {
-      setError(
-        err.response?.data?.error ||
-          "Unable to save learning progress."
-      );
-    } finally {
-      setSavingId(null);
+    setProgress((previous) => ({
+      ...previous,
+      [resourceId]: percentage,
+    }));
+
+    // Refresh Dashboard counts using the latest backend data.
+    if (onProgressChanged) {
+      await onProgressChanged();
     }
+  } catch (err) {
+    setError(
+      err.response?.data?.error ||
+        "Unable to save learning progress."
+    );
+  } finally {
+    setSavingId(null);
   }
+}
+
+const visibleRoadmap = selectedSkill
+  ? roadmap.filter(
+      (item) =>
+        item.skill_name?.toLowerCase() ===
+        selectedSkill.toLowerCase()
+    )
+  : roadmap;
 
   if (loading) {
     return (
@@ -95,14 +112,21 @@ function LearningHub() {
           <p className="learning-eyebrow">
             PERSONALIZED DEVELOPMENT
           </p>
-          <h2>Learning Hub</h2>
+          <h2>
+            {selectedSkill
+              ? `${selectedSkill} Learning Resources`
+              : "Learning Hub"}
+          </h2>
+
           <p>
-            Learn the skills you need for your target career.
+            {selectedSkill
+              ? `Focus on learning ${selectedSkill} for your target career.`
+              : "Learn the skills you need for your target career."}
           </p>
         </div>
 
         <div className="learning-count">
-          <strong>{roadmap.length}</strong>
+          <strong>{visibleRoadmap.length}</strong>
           <span>Skills to improve</span>
         </div>
       </section>
@@ -114,15 +138,31 @@ function LearningHub() {
       )}
 
       {roadmap.length === 0 ? (
-        <section className="learning-empty">
-          <h3>Your roadmap is clear!</h3>
-          <p>
-            No skill gaps were found for your selected role.
-            Keep practicing to maintain your readiness.
-          </p>
-        </section>
-      ) : (
-        roadmap.map((item) => (
+  <section className="learning-empty">
+    <h3>Your roadmap is clear!</h3>
+    <p>
+      No skill gaps were found for your selected role.
+      Keep practicing to maintain your readiness.
+    </p>
+  </section>
+          ) : visibleRoadmap.length === 0 ? (
+            <section className="learning-empty">
+              <h3>No resources found for {selectedSkill}</h3>
+              <p>
+                This skill was not found in your current learning roadmap.
+                You can return to the full list of learning resources.
+              </p>
+
+              <button
+                type="button"
+                className="resource-link"
+                onClick={onClearSelectedSkill}
+              >
+                Show all learning resources →
+              </button>
+            </section>
+          ) : (
+            visibleRoadmap.map((item) => (
           <section
             className="learning-skill-section"
             key={item.skill_id}

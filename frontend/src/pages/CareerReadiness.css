@@ -1,0 +1,142 @@
+.skill-learning-progress {
+  margin-top: 12px;
+  max-width: 420px;
+  width: 100%;
+}
+
+.skill-learning-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #687086;
+}
+
+.skill-learning-progress-label strong {
+  color: #43358d;
+  font-size: 13px;
+}
+
+.skill-learning-track {
+  height: 7px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eceaf5;
+}
+
+.skill-learning-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #7058e8;
+  transition: width 0.3s ease;
+}
+
+.skill-learning-status {
+  display: inline-block;
+  margin-top: 7px;
+  color: #596176;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Skill Coverage Analysis */
+
+.coverage-summary {
+  margin-top: 22px;
+}
+
+.coverage-bar {
+  display: flex;
+  width: 100%;
+  height: 16px;
+  overflow: hidden;
+  background: #f1f5f9;
+  border-radius: 20px;
+}
+
+.coverage-matched {
+  background: #16a34a;
+  transition: width 0.4s ease;
+}
+
+.coverage-missing {
+  background: #f59e0b;
+  transition: width 0.4s ease;
+}
+
+.coverage-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.coverage-legend div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.coverage-legend strong {
+  color: #172033;
+}
+
+.coverage-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.matched-dot {
+  background: #16a34a;
+}
+
+.missing-dot {
+  background: #f59e0b;
+}
+
+.coverage-insight {
+  margin-top: 20px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.missing-skill-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.priority-label {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.priority-label.high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.priority-label.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.priority-label.low {
+  background: #dcfce7;
+  color: #166534;
+}

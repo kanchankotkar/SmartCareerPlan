@@ -228,3 +228,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+.missing-skill-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.readiness-learn-button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #7058e8;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.readiness-learn-button:hover {
+  background: #5b43d0;
+  transform: translateY(-1px);
+}
+
+.readiness-learn-button:focus-visible {
+  outline: 2px solid #7058e8;
+  outline-offset: 3px;
+}
